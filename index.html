@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيد ميلاد سعيد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Dancing+Script:wght@700&family=Marhey:wght@500;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff4d6d;
+            --secondary-color: #ff85a1;
+            --accent-gold: #ffd166;
+            --deep-pink: #7a123f;
+            --bg-gradient: radial-gradient(circle at top left, #ffd1dc 0%, transparent 30%),
+                           linear-gradient(135deg, #ff4d6d 0%, #b83280 48%, #5f0f40 100%);
+            --glass-bg: rgba(64, 8, 43, 0.56);
+            --glass-strong: rgba(55, 7, 38, 0.82);
+            --glass-border: rgba(255, 255, 255, 0.28);
+            --text-color: #fff7fb;
+            --muted-text: rgba(255, 247, 251, 0.84);
+            --dark-text: #3a0623;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { height: 100%; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #000;
+            color: var(--text-color);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+            transition: background 0.8s ease;
+        }
+
+        body.ready {
+            background: var(--bg-gradient);
+            background-size: 180% 180%;
+            animation: gradientMove 12s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* --- Scene System --- */
+        .scene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none; /* Use display:none to prevent corruption/overlap */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .scene.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            padding: 25px;
+            width: 100%;
+            max-width: 640px;
+            max-height: 86vh;
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 22px 60px rgba(60, 0, 35, 0.42);
+            color: var(--text-color);
+        }
+
+        .scene.active .glass-card {
+            animation: cardReveal 0.75s cubic-bezier(.2,.85,.25,1.15) both;
+        }
+
+        @keyframes cardReveal {
+            0% { opacity: 0; transform: translateY(28px) scale(0.96); filter: blur(8px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        .glass-card h1, .glass-card h2, .glass-card p {
+            text-shadow: 0 2px 12px rgba(0,0,0,0.18);
+        }
+
+        .glass-card::-webkit-scrollbar { width: 5px; }
+        .glass-card::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color), #ff8fab);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+            margin-top: 15px;
+            font-family: 'Cairo', sans-serif;
+            box-shadow: 0 10px 28px rgba(255, 77, 109, 0.42);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.04);
+            filter: brightness(1.08);
+            box-shadow: 0 16px 34px rgba(255, 77, 109, 0.55);
+        }
+
+        .btn:active { transform: translateY(0) scale(0.98); }
+
+        /* --- Intro --- */
+        #intro-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            background: #000;
+            transition: opacity 0.8s ease;
+        }
+
+        #intro-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tap-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 110;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            background:
+                radial-gradient(circle at center, rgba(255, 209, 102, 0.16), transparent 38%),
+                linear-gradient(180deg, rgba(0,0,0,0.08), rgba(0,0,0,0.34));
+            transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease;
+        }
+
+        .tap-overlay.is-starting {
+            opacity: 0;
+            transform: scale(1.06);
+            filter: blur(7px);
+            pointer-events: none;
+        }
+
+        .tap-text {
+            position: relative;
+            width: auto;
+            padding: 0;
+            color: #ffffff;
+            text-align: center;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            animation: introTextFloat 2.2s ease-in-out infinite;
+        }
+
+        .tap-text::before,
+        .tap-text::after {
+            content: none;
+            display: none;
+        }
+
+        .tap-line {
+            position: relative;
+            display: block;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+            filter: drop-shadow(0 8px 18px rgba(0,0,0,0.46));
+        }
+
+        .tap-en {
+            font-family: 'Poppins', 'Cairo', sans-serif;
+            font-size: clamp(1.05rem, 4.2vw, 1.45rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: 0.17em;
+            text-transform: uppercase;
+            color: #fffdf8;
+            text-shadow:
+                0 2px 8px rgba(0,0,0,0.72),
+                0 0 18px rgba(255,255,255,0.45),
+                0 0 34px rgba(255,209,102,0.28);
+        }
+
+        .tap-ar {
+            margin-top: 8px;
+            font-family: 'Marhey', 'Cairo', sans-serif;
+            font-size: clamp(1.25rem, 5vw, 1.85rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            color: #ffe8a8;
+            text-shadow:
+                0 2px 8px rgba(0,0,0,0.70),
+                0 0 18px rgba(255,232,168,0.55),
+                0 0 36px rgba(255,122,172,0.28);
+        }
+
+        @keyframes introTextFloat {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 1; }
+            50% { transform: translateY(-6px) scale(1.025); opacity: 0.94; }
+        }
+
+        @keyframes shineSweep {
+            0%, 100% { opacity: 0; }
+        }
+
+        @media (max-width: 420px) {
+            .tap-en {
+                font-size: clamp(0.95rem, 5vw, 1.18rem);
+                letter-spacing: 0.14em;
+            }
+
+            .tap-ar {
+                margin-top: 7px;
+                font-size: clamp(1.12rem, 6vw, 1.45rem);
+            }
+        }
+
+        .birthday-title {
+            color: #fff7fb;
+            text-shadow: 0 0 12px rgba(255,255,255,0.55), 0 0 32px rgba(255,77,109,0.55);
+            animation: titleGlow 2.4s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.025); filter: brightness(1.15); }
+        }
+
+        /* --- Quiz --- */
+        .quiz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 15px; }
+        @media (max-width: 500px) { .quiz-grid { grid-template-columns: 1fr; } }
+
+        .quiz-item {
+            background: rgba(255,255,255,0.13);
+            padding: 14px;
+            border-radius: 16px;
+            text-align: right;
+            border: 1px solid rgba(255,255,255,0.18);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+            animation: softPop 0.55s ease both;
+        }
+
+        @keyframes softPop {
+            from { opacity: 0; transform: translateY(14px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.26);
+            background: rgba(255,255,255,0.12);
+            color: white;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            text-align: center;
+            transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255,255,255,0.22);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #21c063, #16a34a) !important;
+            border-color: #86efac;
+            animation: correctPulse 0.55s ease;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #ff4d6d, #dc2626) !important;
+            border-color: #fecaca;
+            animation: wrongShake 0.45s ease;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        /* --- Final Section --- */
+        #scene-memory .glass-card {
+            background: var(--glass-strong);
+            border-color: rgba(255, 209, 102, 0.38);
+            box-shadow: 0 24px 70px rgba(37, 0, 24, 0.62);
+        }
+
+        .memory-scroll { width: 100%; }
+        .memory-scroll h2 {
+            color: #fff7fb;
+            text-shadow: 0 3px 18px rgba(0,0,0,0.36);
+            margin-top: 4px;
+        }
+
+        #special-message {
+            background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,209,102,0.12));
+            border: 1px solid rgba(255,255,255,0.22);
+            border-radius: 18px;
+            padding: 16px;
+            color: #fffafc;
+            font-weight: 700;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+        }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 15px 0; }
+        .photo-item {
+            border-radius: 14px;
+            overflow: hidden;
+            aspect-ratio: 1/1;
+            border: 2px solid rgba(255,255,255,0.24);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .photo-item:hover { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 18px 34px rgba(0,0,0,0.32); }
+        .photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+        .photo-item:hover img { transform: scale(1.08); }
+
+        .video-container {
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 209, 102, 0.45);
+            margin: 15px 0;
+            background: #08030a;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.42), 0 0 35px rgba(255, 209, 102, 0.14);
+        }
+        video { width: 100%; display: block; background: #08030a; }
+
+        .final-note {
+            background: linear-gradient(135deg, #fff4bd, #ffd1dc);
+            color: var(--dark-text);
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-size: 1.15rem;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+            text-shadow: none !important;
+        }
+
+
+        /* --- Wrong Answer Popup --- */
+        .wrong-popup {
+            position: fixed;
+            inset: 0;
+            z-index: 220;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 22px;
+            background:
+                radial-gradient(circle at center, rgba(255, 209, 102, 0.18), transparent 36%),
+                rgba(25, 0, 18, 0.62);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        .wrong-popup.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .wrong-popup-card {
+            width: min(92vw, 430px);
+            text-align: center;
+            padding: 28px 24px 24px;
+            border-radius: 28px;
+            color: var(--text-color);
+            background:
+                linear-gradient(145deg, rgba(122, 18, 63, 0.92), rgba(95, 15, 64, 0.88)),
+                radial-gradient(circle at top, rgba(255, 209, 102, 0.22), transparent 45%);
+            border: 1px solid rgba(255, 209, 102, 0.36);
+            box-shadow:
+                0 30px 80px rgba(37, 0, 24, 0.68),
+                inset 0 1px 0 rgba(255,255,255,0.18),
+                0 0 35px rgba(255, 77, 109, 0.24);
+            transform: translateY(22px) scale(0.92);
+            transition: transform 0.34s cubic-bezier(.2,.85,.25,1.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wrong-popup.show .wrong-popup-card {
+            transform: translateY(0) scale(1);
+            animation: wrongPopupShake 0.45s ease 0.15s both;
+        }
+
+        .wrong-popup-card::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.16), transparent);
+            transform: translateX(-120%);
+            animation: popupShine 2.4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .wrong-emoji {
+            font-size: 3.4rem;
+            line-height: 1;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 10px 18px rgba(0,0,0,0.28));
+            animation: angryBounce 1.1s ease-in-out infinite;
+        }
+
+        .wrong-title {
+            font-family: 'Marhey', 'Cairo', sans-serif;
+            font-size: clamp(1.45rem, 6vw, 2rem);
+            font-weight: 700;
+            color: #fff7fb;
+            margin-bottom: 9px;
+            text-shadow:
+                0 3px 14px rgba(0,0,0,0.38),
+                0 0 22px rgba(255, 77, 109, 0.35);
+        }
+
+        .wrong-subtitle {
+            font-size: clamp(1rem, 4vw, 1.16rem);
+            font-weight: 700;
+            color: #ffe8a8;
+            margin-bottom: 18px;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.32);
+        }
+
+        .wrong-close-btn {
+            position: relative;
+            z-index: 2;
+            border: 0;
+            border-radius: 999px;
+            padding: 11px 24px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--dark-text);
+            background: linear-gradient(135deg, #fff4bd, var(--accent-gold));
+            box-shadow: 0 12px 28px rgba(255, 209, 102, 0.26);
+            transition: transform 0.22s ease, filter 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .wrong-close-btn:hover {
+            transform: translateY(-2px) scale(1.04);
+            filter: brightness(1.04);
+            box-shadow: 0 16px 34px rgba(255, 209, 102, 0.36);
+        }
+
+        .wrong-close-btn:active {
+            transform: scale(0.97);
+        }
+
+        @keyframes wrongPopupShake {
+            0%, 100% { transform: translateX(0) scale(1); }
+            22% { transform: translateX(-7px) scale(1); }
+            44% { transform: translateX(7px) scale(1); }
+            66% { transform: translateX(-4px) scale(1); }
+        }
+
+        @keyframes angryBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            45% { transform: translateY(-5px) rotate(-5deg); }
+            70% { transform: translateY(0) rotate(4deg); }
+        }
+
+        @keyframes popupShine {
+            0% { transform: translateX(-120%); opacity: 0; }
+            35% { opacity: 1; }
+            70%, 100% { transform: translateX(120%); opacity: 0; }
+        }
+
+        #canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 5; }
+        #mute-btn {
+            position: fixed; bottom: 20px; left: 20px; z-index: 150;
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            color: white; width: 45px; height: 45px; border-radius: 50%;
+            cursor: pointer; display: none; font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+    <button id="mute-btn" onclick="toggleMusic()">🔊</button>
+    <audio id="bg-music" loop src="assets/music.mp3"></audio>
+
+    <!-- WRONG ANSWER POPUP -->
+    <div id="wrong-popup" class="wrong-popup" aria-hidden="true">
+        <div class="wrong-popup-card" role="dialog" aria-modal="true" aria-labelledby="wrong-popup-title">
+            <div class="wrong-emoji">😡</div>
+            <h3 id="wrong-popup-title" class="wrong-title">طب مفيش عيد ميلاد</h3>
+            <p class="wrong-subtitle">هديك فرصة عشان تحاول تاني</p>
+            <button type="button" class="wrong-close-btn" onclick="closeWrongPopup()">حاول تاني</button>
+        </div>
+    </div>
+
+
+    <!-- INTRO -->
+    <div id="intro-container">
+        <video id="intro-video" playsinline preload="auto">
+            <source src="assets/scenevideo2.mp4" type="video/mp4">
+        </video>
+        <div id="tap-overlay" class="tap-overlay" onclick="handleStart()">
+            <div class="tap-text" aria-label="Tap to Open - افتح الهدية">
+                <span class="tap-line tap-en">Tap to Open</span>
+                <span class="tap-line tap-ar">افتح الهدية</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCENE 1: GREETING -->
+    <section id="scene-greeting" class="scene">
+        <div class="glass-card">
+            <h1 class="birthday-title" style="font-family: 'Dancing Script', cursive; font-size: 3rem;">Happy Birthday, <span class="user-name-en"></span>!</h1>
+            <h2 style="font-size: 2rem; margin-bottom: 10px;">عيد ميلاد سعيد يا <span class="user-name-ar"></span>! 🎂</h2>
+            <p>أتمنى لك يوماً رائعاً مليئاً بالمفاجآت</p>
+            <button class="btn" onclick="goToScene('scene-quiz')">ابدأ الاختبار 🎮</button>
+        </div>
+    </section>
+
+    <!-- SCENE 2: QUIZ -->
+    <section id="scene-quiz" class="scene">
+        <div class="glass-card">
+            <h2>اختبار عيد الميلاد 🧠</h2>
+            <p style="margin-bottom: 10px;">أجب على 4 أسئلة بشكل صحيح للمتابعة</p>
+            <div class="quiz-grid" id="quiz-container"></div>
+            <button id="quiz-next-btn" class="btn" style="display: none;" onclick="goToScene('scene-memory')">افتح المفاجأة 💌</button>
+        </div>
+    </section>
+
+    <!-- SCENE 3: FINAL -->
+    <section id="scene-memory" class="scene">
+        <div class="glass-card">
+            <div class="memory-scroll">
+                <h2>رسالة خاصة ليك 💖</h2>
+                <p id="special-message" style="margin: 15px 0; line-height: 1.6; white-space: pre-line;"></p>
+                <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 20px 0;">
+                <h2>ذكرياتنا الجميلة 📸</h2>
+                <div class="gallery-grid" id="photo-gallery"></div>
+                <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 20px 0;">
+                <h2>فيديو الذكريات 🎥</h2>
+                <div class="video-container">
+                    <video controls playsinline preload="metadata" id="memory-video">
+                        <source src="assets/memoryvideo.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <p class="final-note">كل عام وأنت بخير! ❤️</p>
+                <button class="btn" onclick="location.reload()">البداية 🔄</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const config = {
+            nameEn: "Sara",
+            nameAr: "سارة",
+            message: `كل سنة وأنتي طيبة يا أجمل سارة في الدنيا! 🎈\nأتمنى لك سنة سعيدة مليئة بالحب والضحك والنجاح.`,
+            quizData: [
+                { q: "ما هو لون سارة المفضل؟", o: ["الأحمر", "الأزرق", "الوردي", "الأخضر"], c: 2 },
+                { q: "ما هي أكلتها المفضلة؟", o: ["بيتزا", "سوشي", "برجر", "مكرونة"], c: 0 },
+                { q: "أكثر شيء يسعدها؟", o: ["السفر", "الشوكولاتة", "النوم", "القهوة"], c: 1 },
+                { q: "أفضل أمنية لها؟", o: ["السعادة", "الثراء", "الصحة", "كل ما سبق"], c: 3 }
+            ],
+            photos: ["assets/photo1.jpg", "assets/photo2.jpg", "assets/photo3.jpg", "assets/photo4.jpg"]
+        };
+
+        // UI Setup
+        document.querySelectorAll('.user-name-en').forEach(el => el.textContent = config.nameEn);
+        document.querySelectorAll('.user-name-ar').forEach(el => el.textContent = config.nameAr);
+        document.getElementById('special-message').textContent = config.message;
+
+        const music = document.getElementById('bg-music');
+        const introVideo = document.getElementById('intro-video');
+        const introContainer = document.getElementById('intro-container');
+        const tapOverlay = document.getElementById('tap-overlay');
+
+        function toggleMusic() {
+            if (music.paused) { music.play(); document.getElementById('mute-btn').textContent = "🔊"; }
+            else { music.pause(); document.getElementById('mute-btn').textContent = "🔇"; }
+        }
+
+        function goToScene(id) {
+            // Hide all scenes
+            document.querySelectorAll('.scene').forEach(s => {
+                s.classList.remove('active');
+                s.style.display = 'none';
+            });
+            
+            // Show target scene
+            const target = document.getElementById(id);
+            target.style.display = 'flex';
+            setTimeout(() => target.classList.add('active'), 10);
+
+            if (id === 'scene-greeting' || id === 'scene-quiz' || id === 'scene-memory') {
+                startConfetti();
+            }
+
+            if (id === 'scene-memory') {
+                // Keep the memory video stopped until the visitor presses Play manually.
+                const memoryVideo = document.getElementById('memory-video');
+                if (memoryVideo) {
+                    memoryVideo.pause();
+                    memoryVideo.currentTime = 0;
+                }
+            }
+        }
+
+        function handleStart() {
+            tapOverlay.classList.add('is-starting');
+            setTimeout(() => { tapOverlay.style.display = 'none'; }, 450);
+            introVideo.play().then(() => {
+                introVideo.onended = () => finishIntro();
+                // Safety timeout
+                setTimeout(() => {
+                    if (introContainer.style.opacity !== '0') finishIntro();
+                }, 8000);
+            }).catch(err => {
+                console.error("Video play failed:", err);
+                finishIntro();
+            });
+
+            music.volume = 0.3;
+            music.play().catch(() => {});
+            document.getElementById('mute-btn').style.display = 'block';
+        }
+
+        function finishIntro() {
+            introContainer.style.opacity = '0';
+            document.body.classList.add('ready');
+            setTimeout(() => {
+                introContainer.style.display = 'none';
+                goToScene('scene-greeting');
+            }, 800);
+        }
+
+
+        function showWrongPopup() {
+            const popup = document.getElementById('wrong-popup');
+            if (!popup) return;
+            popup.classList.add('show');
+            popup.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeWrongPopup() {
+            const popup = document.getElementById('wrong-popup');
+            if (!popup) return;
+            popup.classList.remove('show');
+            popup.setAttribute('aria-hidden', 'true');
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeWrongPopup();
+        });
+
+        // Quiz Logic
+        let correctCount = 0;
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            config.quizData.forEach((q, qIdx) => {
+                const item = document.createElement('div');
+                item.className = 'quiz-item';
+                item.innerHTML = `<p style="font-size: 0.9rem; font-weight: bold;">${q.q}</p>`;
+                
+                q.o.forEach((opt, oIdx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => {
+                        if (item.dataset.done) return;
+                        if (oIdx === q.c) {
+                            btn.classList.add('correct');
+                            item.dataset.done = "true";
+                            correctCount++;
+                            if (correctCount === config.quizData.length) {
+                                const nextBtn = document.getElementById('quiz-next-btn');
+                                nextBtn.style.display = 'inline-block';
+                                nextBtn.style.animation = 'correctPulse 0.7s ease';
+                            }
+                        } else {
+                            btn.classList.add('wrong');
+                            showWrongPopup();
+                            setTimeout(() => btn.classList.remove('wrong'), 800);
+                        }
+                    };
+                    item.appendChild(btn);
+                });
+                container.appendChild(item);
+            });
+        }
+
+        function initGallery() {
+            const gallery = document.getElementById('photo-gallery');
+            config.photos.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'photo-item';
+                div.innerHTML = `<img src="${p}" alt="Memory">`;
+                gallery.appendChild(div);
+            });
+        }
+
+        // Confetti
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height;
+                this.size = Math.random() * 8 + 4;
+                this.speed = Math.random() * 2 + 1.2;
+                this.swing = Math.random() * 1.8 + 0.6;
+                this.angle = Math.random() * Math.PI * 2;
+                this.rotate = Math.random() * 0.12 + 0.03;
+                this.color = `hsl(${Math.random() * 360}, 85%, 65%)`;
+            }
+            update() {
+                this.y += this.speed;
+                this.x += Math.sin(this.angle) * this.swing;
+                this.angle += this.rotate;
+                if (this.y > canvas.height + 30) {
+                    this.y = -30;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size * 0.65);
+                ctx.restore();
+            }
+        }
+
+        function startConfetti() {
+            if (particles.length > 0) return;
+            for(let i=0; i<80; i++) particles.push(new Particle());
+            function anim() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                particles.forEach(p => { p.update(); p.draw(); });
+                requestAnimationFrame(anim);
+            }
+            anim();
+        }
+
+        initQuiz();
+        initGallery();
+    </script>
+</body>
+</html>
